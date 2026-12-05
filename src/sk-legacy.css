@@ -1,0 +1,24 @@
+@supports not (color: color-mix(in srgb, red, blue)) {
+ :root[data-sk-color-parity="active"] .clan-badge {
+  color:var(--sk-compat-clan-ink,var(--text))!important;
+  background:var(--sk-compat-clan-bg,var(--surface-muted))!important;
+  border:1px solid var(--sk-compat-clan-border,var(--line))!important;
+ }
+ :root[data-sk-color-parity="active"] .clan-names {color:var(--sk-compat-clan-ink,var(--text))!important}
+ :root[data-sk-color-parity="active"] .distribution > div {background:var(--sk-compat-score,var(--surface-muted))!important}
+ :root[data-sk-color-parity="active"] :is(.room.selected,.room[aria-pressed="true"]) {
+  border-color:var(--sk-frame-active,var(--accent))!important;
+  background:var(--sk-compat-selected-bg,var(--surface-muted))!important;
+  box-shadow:inset 3px 0 0 var(--sk-compat-selected-line,var(--accent))!important;
+ }
+ :root[data-sk-color-parity="active"] .room-explorer-controls button[aria-pressed=true] {border-color:var(--sk-compat-selected-filter,var(--accent))}
+ :root[data-sk-color-parity="active"] .room-star.is-starred {border-color:var(--sk-compat-star-border,var(--accent))}
+ :root[data-sk-color-parity="active"] :is(.detail-room-relations,.leaderboard-relation-totals) .member-relation-total.is-allied {border-color:var(--sk-compat-ally-border,var(--ok))!important}
+ :root[data-sk-color-parity="active"] :is(.detail-room-relations,.leaderboard-relation-totals) .member-relation-total.is-enemy {border-color:var(--sk-compat-enemy-border,var(--danger))!important}
+}
+@supports not (height: 80dvh) { .sk-team-map-picker {max-height:80vh} }
+/* Chromium 100 lacks dynamic viewport units; preserve drawer geometry. */
+@supports not (height: 100dvh) {
+ #playersSidebar.players-sidebar[open] {box-sizing:border-box!important;height:100vh!important;max-height:100vh!important;top:0!important;bottom:0!important;margin-block:0!important}
+ .players-sidebar-clans {max-height:min(160px,22vh)}
+}

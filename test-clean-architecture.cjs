@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('fs'),assert=require('assert'),crypto=require('crypto'),path=require('path');
+const root=__dirname,backup='backup-clean-architecture',hash=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
+const flags=new Map();require('./src/gpu-and-flags').applyHardwareAndRuntimeFlags({commandLine:{appendSwitch:(k,v)=>flags.set(k,v)}});
+assert.equal(flags.get('use-angle'),'d3d9');assert.equal(flags.get('host-resolver-rules'),'MAP orbit-sync.netlify.app 75.2.60.5');assert(!flags.has('enable-zero-copy'));assert(!flags.has('disable-gpu-vsync'));assert(!flags.has('renderer-process-limit'));
+for(const f of ['function-keys.js','userscript-core.js','userscript-manager.js','quit-control.js','package.json'])assert.equal(hash(f),hash(path.join(backup,f)),f);
+const old=fs.readFileSync(path.join(backup,'preload.js'),'utf8'),start=old.indexOf('(function(){'),boundary=old.indexOf("'use strict';",start);assert.equal(fs.readFileSync('src/preload/userscript-bridge.js','utf8').trim(),old.slice(start,boundary).trim());assert.equal(fs.readFileSync('src/preload/quit-controller.js','utf8').trim(),old.slice(boundary).trim());
+const pre=fs.readFileSync('preload.js','utf8');assert(!/devicePixelRatio|getContext|requestAnimationFrame/.test(pre));
+const orig=fs.readFileSync(path.join(backup,'discord-internal.js'),'utf8'),auth=fs.readFileSync('discord-internal.js','utf8');assert.equal(orig.slice(orig.indexOf('function httpsURL(')),auth.slice(auth.indexOf('function httpsURL(')));
+const r=JSON.parse(fs.readFileSync('Userscripts/index.json')).find(x=>x.meta.name==='GENESIS');assert(r.enabled);assert.equal(hash('Userscripts/'+r.id+'.user.js'),'8775ec81906b27d783ae3834f499de4dd3df15682e6ce7c63723acf2081da777');
+const nav=require('./src/navigation');assert(nav.allowed('https://starblast.io/#2692@51.255.91.80:3017'));assert(!nav.allowed('https://evil.example/'));
+const eventHandlers={},ipcHandlers={};let urls=[],resets=0;
+const wc={getURL:()=> 'https://starblast.io/#2692',on:(k,f)=>eventHandlers[k]=f,mainFrame:{}};
+const win={webContents:wc,isDestroyed:()=>false,loadURL:async u=>urls.push(u),once(){}};
+const n=nav.install(win,{ipcMain:{on:(k,f)=>ipcHandlers[k]=f},discord:{handleNavigation:()=>false},getManager:()=>({reset:()=>resets++}),native:true});
+(async()=>{let prevented=false;eventHandlers['will-prevent-unload']({preventDefault(){prevented=true}});assert(prevented);await n.quit();assert.deepEqual(urls,['about:blank','https://starblast.io/']);assert.equal(resets,1);const {normalizeRoom}=require('./function-keys');assert.equal(normalizeRoom('2692@51.255.91.80:3017'),'https://starblast.io/#2692@51.255.91.80:3017');console.log('PASS: preserved source, GM bridge, OAuth logic, F4 normalizer, unload/QUIT, flags and no framebuffer overrides')})().catch(e=>{console.error(e);process.exitCode=1});

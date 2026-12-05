@@ -1,0 +1,6 @@
+'use strict';
+const {app,BrowserWindow}=require('electron'),fs=require('fs'),path=require('path'),os=require('os');
+const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'sk-route-gpu-'));app.setPath('userData',tmp);
+[['use-gl','angle'],['use-angle','d3d9'],['ignore-gpu-blocklist'],['enable-webgl'],['force-device-scale-factor','1']].forEach(a=>app.commandLine.appendSwitch(...a));
+let done=false;function finish(data){if(done)return;done=true;fs.writeFileSync(path.join(__dirname,'orbit-route-gpu-report.json'),JSON.stringify(Object.assign({electron:process.versions.electron,chromium:process.versions.chrome},data),null,2));app.quit()}
+app.whenReady().then(async()=>{const w=new BrowserWindow({width:640,height:480,webPreferences:{nodeIntegration:false,contextIsolation:true,sandbox:true,webSecurity:true}});await w.loadURL('data:text/html,<title>Direct3D9Ex check</title>');const renderer=await w.webContents.executeJavaScript('(function(){var g=document.createElement("canvas").getContext("webgl");if(!g)return null;var e=g.getExtension("WEBGL_debug_renderer_info");return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER)})()');finish({renderer,hardwareD3D9Ex:/Intel.*Direct3D9Ex/i.test(renderer||'')})}).catch(e=>finish({error:e.message}));setTimeout(()=>finish({error:'timeout'}),25000);

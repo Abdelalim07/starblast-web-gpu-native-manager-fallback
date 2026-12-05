@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('fs'),assert=require('assert'),p='function-keys.js';let s=fs.readFileSync(p,'utf8');const a=s.indexOf('function normalizeRoom(raw){'),z=s.indexOf('function modal(prefill){',a);assert(a>=0&&z>a);
+const replacement=fs.readFileSync('room-normalizer.new.txt','utf8');
+s=s.slice(0,a)+replacement+'\n'+s.slice(z);
+s=s.replace('function modal(prefill){','function modal(prefill,normalize){');
+const start=s.indexOf(' function valid(s){'),end=s.indexOf('\n function submit(){',start);assert(start>=0&&end>start);
+s=s.slice(0,start)+s.slice(end);
+s=s.replace("if(!valid(field.value)){err.textContent='Enter a valid Starblast link or numeric room code.';field.focus();return}finish(field.value.trim())","const target=normalize(field.value);if(!target){err.textContent='Enter a valid Starblast room link or code (including @host:port).';field.focus();return}finish(target)");
+s=s.replace('Paste a Starblast room link or enter its numeric code.','Paste a Starblast link or room code, including direct-connect @host:port links.');
+s=s.replace("field.placeholder='https://starblast.io/#4154'","field.placeholder='#2692@51.255.91.80:3017'");
+const old="wc.executeJavaScript('('+modal.toString()+')('+JSON.stringify(text)+')',true)";
+assert(s.includes(old));s=s.replace(old,"wc.executeJavaScript('('+modal.toString()+')('+JSON.stringify(text)+',('+normalizeRoom.toString()+'))',true)");
+assert(s.includes('const target=normalize(field.value)'));
+fs.copyFileSync(p,p+'.before-direct-connect-'+Date.now());fs.writeFileSync(p,s);console.log('DIRECT_CONNECT_PATCH_OK');

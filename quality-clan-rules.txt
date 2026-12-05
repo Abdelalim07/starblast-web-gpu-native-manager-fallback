@@ -1,0 +1,35 @@
+ function clanValues(c){
+  if(clanCache.has(c))return clanCache.get(c);
+  if(!color(c))return null;
+  const vals={'--sk-compat-clan-ink':pair(c,dark?'#d7edff':'#0b1a33',dark?32:50),'--sk-compat-clan-bg':pair(c,dark?surface:'#fff',dark?10:14),'--sk-compat-clan-border':pair(c,dark?'#617b96':'#8796ad',dark?35:70),'--sk-compat-score':pair(c,'#1b2c4d',75)};
+  if(clanCache.size>=512)clanCache.clear();clanCache.set(c,vals);return vals;
+ }
+ // Reusable CSS rules survive the website's keyed DOM updates.
+ const rules=new Map(),sheet=document.createElement('style');sheet.id='sk-clan-parity-rules';(document.head||root).appendChild(sheet);
+ let dark=false,surface='',rulesDirty=false;
+ function declarationFor(el){
+  const c=el.style.getPropertyValue('--clan').trim(),inline=el.getAttribute('style')||'';
+  const m=inline.match(/(?:^|;)\s*(--clan\s*:\s*[^;]+?)(?=;|$)/);
+  return {c,literal:m&&m[1]};
+ }
+ function applyClan(el){
+  if(!el.isConnected)return;
+  const {c,literal}=declarationFor(el),vals=clanValues(c);if(!vals)return;
+  if(literal&&/^#[0-9a-f]{3,8}$/i.test(c)&&!literal.includes('!important')&&sheet.sheet&&(rules.has(literal)||rules.size<512)){
+   if(!rules.has(literal)){rules.set(literal,c);rulesDirty=true}
+   return;
+  }
+  const key=theme+'|'+c;
+  if(clanOwned.get(el)===key&&Object.keys(vals).every(n=>el.style.getPropertyValue(n)===vals[n]))return;
+  clanOwned.set(el,key);
+  for(const n in vals)if(vals[n]&&el.style.getPropertyValue(n)!==vals[n])el.style.setProperty(n,vals[n]);
+ }
+ function updateRules(){
+  if(!rulesDirty)return;rulesDirty=false;
+  const css=[];
+  for(const [literal,c] of rules){const vals=clanValues(c);if(!vals)continue;
+   const selectors=['[style$='+JSON.stringify(literal)+']','[style*='+JSON.stringify(literal+';')+']'];
+   css.push(':root[data-sk-color-parity="active"] :is(.clan-badge,.clan-names,.distribution > div):is('+selectors.join(',')+'){'+Object.entries(vals).filter(x=>x[1]).map(([n,v])=>n+':'+v).join(';')+'}');
+  }
+  sheet.textContent=css.join('\n');
+ }

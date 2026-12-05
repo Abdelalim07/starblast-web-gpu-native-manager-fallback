@@ -1,0 +1,42 @@
+[
+    {
+        "file":  "main.js",
+        "sha256":  "760BDBC016972BA1B54F8A573077D57841C02C6253351483A988D2FC2E0A6C22"
+    },
+    {
+        "file":  "preload.js",
+        "sha256":  "6E8BBC6D2E2286D460CA7D9A9A9894BAD0C2BE4B91EDFDCBA6E2F3BB90A82393"
+    },
+    {
+        "file":  "package.json",
+        "sha256":  "B49DD0E9364CD8D901A820A875882879B468AFF887F4ED8844CB99E6FF0562F8"
+    },
+    {
+        "file":  "function-keys.js",
+        "sha256":  "5090B4E9974D042E4E2EF80C9948C124079C23375A97B545518CF8C2F8D42B0C"
+    },
+    {
+        "file":  "quit-control.js",
+        "sha256":  "F1EF4D33A5B45304C5CE2EEF76EFDFEB06D265CEE4AA822DCF13354DA39C6BE3"
+    },
+    {
+        "file":  "userscript-manager.js",
+        "sha256":  "F102FCB919F453A2E8E57640840A433C344A1B6CE6DE691310663F4276AAE3F9"
+    },
+    {
+        "file":  "userscript-core.js",
+        "sha256":  "3DF222A781EE6E671DAD0A293217563AB105F1CBBDB5297D0F7BB51D48DA69DB"
+    },
+    {
+        "file":  "request-log.js",
+        "sha256":  "679D652E3CCF87152899BD40C56D523B6AF3B9ADCC223B32179C6D709DA48AA8"
+    },
+    {
+        "file":  "discord-internal.js",
+        "sha256":  "04DB5D49DCED7279B24D513C0EE33AD90A6311A3720D01CA99A502A608435757"
+    },
+    {
+        "file":  "scoped-tracker-filter.js",
+        "sha256":  "F84FA21BB06FF520CD67B9D83A63C1BA2E51B2317D95DC5BF3A6D1E414DAD925"
+    }
+]

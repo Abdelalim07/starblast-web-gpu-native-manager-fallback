@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('fs'),assert=require('assert'),p='main.js',s=fs.readFileSync(p,'utf8');
+const before="win.webContents.setWindowOpenHandler(()=>({action:'deny'}));win.webContents.on('will-navigate',(e,u)=>{if(!allowed(u))e.preventDefault()});";
+const after="const discord=require('./discord-links').install(win,{dialog,shell});win.webContents.on('will-navigate',(e,u)=>{if(discord.handleNavigation(e,u))return;if(!allowed(u))e.preventDefault()});";
+assert(s.includes(before),'game navigation anchor missing');
+const menu="{label:'Modding',accelerator:'F3'";
+assert(s.includes(menu),'menu anchor missing');
+const out=s.replace(before,after).replace(menu,"{label:'Open Discord in Brave',accelerator:'Ctrl+Shift+D',click:()=>discord.openDiscord()},{label:'Modding',accelerator:'F3'");
+fs.copyFileSync(p,'main.before-discord-'+Date.now()+'.js');fs.writeFileSync(p,out,'utf8');
+console.log('DISCORD_LINK_PATCH_OK');

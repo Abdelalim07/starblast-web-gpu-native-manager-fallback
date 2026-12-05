@@ -1,0 +1,1 @@
+const fs=require('fs'),assert=require('assert'),vm=require('vm');const f='src/window.js';let s=fs.readFileSync(f,'utf8');const a="if(verify&&manager)";assert(s.includes(a));s=s.replace(a,"if(startRadar&&verify&&process.argv.includes('--quality-check'))setTimeout(()=>require('./quality-check').check(win,root).catch(()=>{}),12000);\n "+a);new vm.Script(s);fs.writeFileSync(f,s);

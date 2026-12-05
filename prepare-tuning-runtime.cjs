@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('fs'),assert=require('assert');let q=fs.readFileSync('quit-test-app/main.js','utf8');
+q=q.replace("const root=path.resolve(__dirname,'..'),tmp=","const {install}=require('../function-keys');const root=path.resolve(__dirname,'..'),tmp=");
+q=q.replace("['host-resolver-rules','MAP orbit-sync.netlify.app 75.2.60.5']","['host-resolver-rules','MAP orbit-sync.netlify.app 75.2.60.5'],['disable-background-networking'],['disable-renderer-backgrounding'],['disable-background-timer-throttling'],['js-flags','--max-old-space-size=1024']");
+q=q.replace("'quit-fixture-report.json'","'tuning-runtime-report.json'");
+q=q.replace("report.nativeClick&&report.unloadEvents","report.nativeClick&&report.f4&&report.unloadEvents");
+const anchor="win.focus();win.webContents.sendInputEvent({type:'mouseDown'";
+assert(q.includes(anchor));q=q.replace(anchor,"const target='https://starblast.io/#2692@51.255.91.80:3017';let joined;const keys=install(win,{clipboard:{readText:()=>target},navigate:async u=>{joined=u},openServerlist:()=>{}});keys.run('F4');for(let i=0;i<30;i++){const found=await win.webContents.executeJavaScript('!!document.getElementById(\"sk-room-join-dialog-v1\")');if(found)break;await new Promise(r=>setTimeout(r,200))}report.prefill=await win.webContents.executeJavaScript('(function(){const h=document.getElementById(\"sk-room-join-dialog-v1\");return h&&h.shadowRoot.querySelector(\"input\").value})()');await win.webContents.executeJavaScript('document.getElementById(\"sk-room-join-dialog-v1\").shadowRoot.querySelector(\"button[type=submit]\").click()');for(let i=0;i<20&&!joined;i++)await new Promise(r=>setTimeout(r,200));report.f4=joined===target&&report.prefill===target;win.focus();win.webContents.sendInputEvent({type:'mouseDown'");
+q=q.replace("20000);","45000);");
+fs.mkdirSync('tuning-test-app',{recursive:true});fs.writeFileSync('tuning-test-app/main.js',q);fs.writeFileSync('tuning-test-app/package.json',JSON.stringify({name:'tuning-fixture',version:'1.0.0',main:'main.js'}));

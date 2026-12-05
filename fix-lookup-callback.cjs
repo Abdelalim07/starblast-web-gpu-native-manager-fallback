@@ -1,0 +1,1 @@
+const fs=require('fs'),p='userscript-core.js',s=fs.readFileSync(p,'utf8'),a='lookup:(h,o,cb)=>cb(null,addrs[0].address,4)',b='lookup:(h,o,cb)=>o&&o.all?cb(null,[{address:addrs[0].address,family:4}]):cb(null,addrs[0].address,4)';if(!s.includes(a))throw Error('lookup anchor missing');fs.writeFileSync(p,s.replace(a,b),'utf8');

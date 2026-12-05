@@ -1,0 +1,14 @@
+'use strict';
+const fs=require('fs'),assert=require('assert');
+let m=fs.readFileSync('main.js','utf8');
+const old="function quitToMenu(){if(!win||win.isDestroyed())return;if(managerController)managerController.reset();win.loadURL('https://starblast.io/').catch(()=>{});}";
+assert(m.includes(old));
+m=m.replace(old,"let quitting=false;async function quitToMenu(){if(quitting||!win||win.isDestroyed())return;quitting=true;try{if(managerController)managerController.reset();await win.loadURL('about:blank');if(!win.isDestroyed())await win.loadURL('https://starblast.io/')}catch(e){}finally{quitting=false}}");
+fs.writeFileSync('main.js',m);
+let q=fs.readFileSync('quit-control.js','utf8'),orig=q;
+q=q.replace("function fix(){const reports=[];for(const e of quitControls()){","const adjusted=new Map();function restore(z,v){if(v.old)z.style.setProperty('pointer-events',v.old,v.priority);else z.style.removeProperty('pointer-events');adjusted.delete(z)}\nfunction fix(){const reports=[],controls=quitControls();for(const [z,v] of adjusted){if(!controls.includes(v.target)||!decorative(z,v.target))restore(z,v)}for(const e of controls){");
+q=q.replace("changed=true;z=hit","changed=true;adjusted.set(z,{old,priority,target:e});z=hit");
+q=q.replace("},200)}","},750)}");
+q=q.replace("const observer=new MutationObserver(audit);observer.observe(document.body||document.documentElement,{childList:true,subtree:true});","setInterval(()=>{if(location.hash||adjusted.size)audit()},1500);");
+assert(q!==orig);
+let pre=fs.readFileSync('preload.js','utf8');assert(pre.includes(orig));fs.writeFileSync('quit-control.js',q);fs.writeFileSync('preload.js',pre.replace(orig,q));console.log('QUIT_REFINEMENT_OK');

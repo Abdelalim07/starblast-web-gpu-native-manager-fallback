@@ -1,0 +1,24 @@
+'use strict';
+try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:function(){return 1}})}catch(e){}
+(function(){
+if(window.top!==window||location.protocol!=='https:'||location.hostname!=='starblast.io')return;
+var electron=require('electron'),ipc=electron.ipcRenderer,boot=ipc.sendSync('sk-us:bootstrap',location.href);if(!boot||!boot.ok){console.warn('[Userscripts] bootstrap denied');return;}
+var token=boot.token,pending=Object.create(null),serial=0;
+function granted(s,g){return s.meta.grants.indexOf(g)!==-1}
+function clone(v){return v===undefined?v:JSON.parse(JSON.stringify(v))}
+ipc.on('sk-us:response',function(e,msg){if(!msg||msg.token!==token)return;var cb=pending[msg.key];if(!cb)return;delete pending[msg.key];var r=Object.assign({status:0,statusText:'',responseText:'',response:null,responseHeaders:'',finalUrl:''},msg.payload||{});if(msg.type==='load'){r.response=r.responseText;if(cb.type==='json'){try{r.response=JSON.parse(r.responseText)}catch(e){r.response=null}}else if(cb.type==='arraybuffer'){var raw=atob(r.base64||''),bytes=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);r.response=bytes.buffer}delete r.base64}if(typeof cb['on'+msg.type]==='function')try{cb['on'+msg.type](r)}catch(e){console.error('[Userscripts callback]',e)}});
+function status(s,phase,kind){ipc.send('sk-us:status',{token:token,id:s.id,phase:phase,kind:kind||''})}
+function addStyle(css){var e=document.createElement('style');e.textContent=String(css);var root=document.head||document.documentElement;if(root)root.appendChild(e);else document.addEventListener('DOMContentLoaded',function(){(document.head||document.documentElement).appendChild(e)},{once:true});return e}
+function run(s){status(s,'starting');var values=Object.assign(Object.create(null),s.values||{});
+function get(k,def){if(!granted(s,'GM_getValue'))throw Error('GM_getValue not granted');return Object.prototype.hasOwnProperty.call(values,k)?clone(values[k]):def}
+function set(k,v){if(!granted(s,'GM_setValue'))throw Error('GM_setValue not granted');var r=ipc.sendSync('sk-us:store',{token:token,id:s.id,key:String(k),value:clone(v),del:v===undefined});if(!r||!r.ok)throw Error(r&&r.error||'Storage denied');if(v===undefined)delete values[k];else values[k]=clone(v)}
+function request(d){if(!granted(s,'GM_xmlhttpRequest'))throw Error('GM_xmlhttpRequest not granted');d=d||{};if(d.withCredentials===true){if(typeof d.onerror==='function')setTimeout(function(){d.onerror({status:0,statusText:'Credentialed requests not supported',responseText:'',response:null,responseHeaders:'',finalUrl:'',error:'Credentialed requests not supported'})},0);return {abort:function(){}}}var key=s.id+':'+(++serial);pending[key]={type:d.responseType,onload:d.onload,onerror:d.onerror,ontimeout:d.ontimeout,onabort:d.onabort};ipc.send('sk-us:request',{token:token,id:s.id,key:key,details:{method:d.method,url:d.url,headers:d.headers,data:d.data,timeout:d.timeout,responseType:d.responseType}});return {abort:function(){ipc.send('sk-us:abort',{token:token,key:key})}}}
+var info={script:{name:s.meta.name,version:s.meta.version,runAt:s.meta.runAt},scriptHandler:'SK Userscript Manager',version:'1.1.0'};
+function openTab(u){ipc.send('sk-us:open-external',{token:token,id:s.id,url:String(u)});return {close:function(){},closed:true}}
+try{if(s.meta.grants.length===1&&s.meta.grants[0]==='none'){
+var source='(function(){var unsafeWindow=window;var GM_info='+JSON.stringify(info)+';function GM_addStyle(css){var e=document.createElement("style");e.textContent=String(css);(document.head||document.documentElement).appendChild(e);return e;}\n'+s.code+'\n}).call(window);';
+var root=document.head||document.documentElement;if(!root){status(s,'waiting-for-document');document.addEventListener('DOMContentLoaded',function(){var tag=document.createElement('script');tag.textContent=source;(document.head||document.documentElement).appendChild(tag);tag.remove();status(s,'injection-attempted')},{once:true})}else{var tag=document.createElement('script');tag.textContent=source;root.appendChild(tag);tag.remove();status(s,'injection-attempted')}return;}
+var script=new Function('GM_getValue','GM_setValue','GM_xmlhttpRequest','GM_addStyle','GM_openInTab','GM_info','require','process','module','exports','Buffer','ipcRenderer','electron',s.code+'\n//# sourceURL=sk-userscript-'+s.id+'.js');script.call(window,get,set,request,addStyle,openTab,info,undefined,undefined,undefined,undefined,undefined,undefined,undefined);status(s,'initialized');console.info('[Userscripts] Loaded '+s.meta.name)}catch(e){status(s,'error',e&&e.name||'Error');console.error('[Userscripts] '+s.meta.name,e&&e.name||'Error')}
+}
+boot.scripts.forEach(function(s){if(s.meta.runAt==='document-end'||s.meta.runAt==='document-idle'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){run(s)},{once:true});else run(s)}else run(s)});
+})();

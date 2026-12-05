@@ -1,0 +1,12 @@
+'use strict';const fs=require('fs'),assert=require('assert'),vm=require('vm');
+const main='main.js',windowFile='src/window.js',cool='src/genesis-cooldown.js';
+let m=fs.readFileSync(main,'utf8'),w=fs.readFileSync(windowFile,'utf8'),c=fs.readFileSync(cool,'utf8');
+assert(m.includes("gpuOnly:process.argv.includes('--gpu-test')"));m=m.replace("gpuOnly:process.argv.includes('--gpu-test')","gpuOnly:process.argv.includes('--gpu-test'),startRadar:process.argv.includes('--start-radar')");
+assert(w.includes('verify=false,gpuOnly=false'));w=w.replace('verify=false,gpuOnly=false','verify=false,gpuOnly=false,startRadar=false');
+const anchor="await win.loadURL('https://starblast.io/');";assert(w.includes(anchor));w=w.replace(anchor,"if(startRadar)await navigation.navigate('https://sk-serverlist.pages.dev/');else "+anchor);
+const report="if(report)setTimeout(report,12000);";assert(w.includes(report));
+w=w.replace(report,report+"\n if(startRadar&&verify)setTimeout(async()=>{try{const result=await win.webContents.executeJavaScript(\"(function(){const t=document.body.innerText;return {origin:location.origin,any:typeof AbortSignal.any,timeout:typeof AbortSignal.timeout,roomCounts:(t.match(/\\\\b\\\\d+\\\\s+ROOMS?\\\\s*\\\\/\\\\s*(?:EUROPE|AMERICA|ASIA)/gi)||[]).slice(0,8),unreachable:/Room sources are currently unreachable/i.test(t),noLiveData:/No live data received yet/i.test(t)}})()\");diagnostics.save(root,'radar-live-recovery.json',{at:new Date().toISOString(),result})}catch(e){diagnostics.save(root,'radar-live-recovery.json',{at:new Date().toISOString(),error:e.name})}},12000);");
+assert(c.includes('JSON.stringify({until})'));c=c.replace('JSON.stringify({until})','JSON.stringify({until,observedAt:now(),host:target.host,endpoint:target.endpoint,status:429})');
+for(const [f,s] of [[main,m],[windowFile,w],[cool,c]])new vm.Script(s,{filename:f});
+for(const [f,s] of [[main,m],[windowFile,w],[cool,c]])fs.writeFileSync(f,s);
+console.log('OPT_IN_RADAR_START_AND_SANITIZED_429_METADATA_READY');

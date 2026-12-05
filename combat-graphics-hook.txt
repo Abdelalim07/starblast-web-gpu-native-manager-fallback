@@ -1,0 +1,20 @@
+function installCombatGraphics(){
+ 'use strict';
+ if(window!==window.top||location.origin!=='https://starblast.io'||location.pathname!=='/')return;
+ if(window.__skCombatGraphics)return;
+ let scale=.8,toastTimer,first=true;const attrs=[],contexts=new WeakMap();
+ const original=HTMLCanvasElement.prototype.getContext;
+ const originalRAF=window.requestAnimationFrame.bind(window),originalCancel=window.cancelAnimationFrame.bind(window);
+ let last=0,rafId=0,serial=0;const queue=new Map();
+ function tick(t){rafId=0;if(!queue.size)return;if(location.hash&&scale<1&&last&&t-last<1000/75-1.0){rafId=originalRAF(tick);return}last=t;const ids=Array.from(queue.keys());for(const id of ids){const cb=queue.get(id);queue.delete(id);if(cb)try{cb(t)}catch(e){setTimeout(()=>{throw e},0)}}if(queue.size&&!rafId)rafId=originalRAF(tick)}
+ function request(cb){if(typeof cb!=='function')throw new TypeError('Expected animation callback');const id=++serial;queue.set(id,cb);if(!rafId)rafId=originalRAF(tick);return id}
+ function cancel(id){queue.delete(id);if(!queue.size&&rafId){originalCancel(rafId);rafId=0}}
+ try{Object.defineProperty(window,'devicePixelRatio',{configurable:true,get:()=>scale})}catch(e){}
+ HTMLCanvasElement.prototype.getContext=function(type,options){if(!['webgl','webgl2','experimental-webgl'].includes(type))return original.apply(this,arguments);const cfg=Object.assign({},options||{},{antialias:false,desynchronized:true,powerPreference:'high-performance'});if(!options||options.alpha!==true)cfg.alpha=false;let gl=original.call(this,type,cfg);if(!gl)gl=original.apply(this,arguments);if(gl&&!contexts.has(gl)){const a=gl.getContextAttributes();contexts.set(gl,true);if(attrs.length<16){let renderer='';try{const e=gl.getExtension('WEBGL_debug_renderer_info');renderer=e?gl.getParameter(e.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}catch(e){}attrs.push({type,attributes:a,renderer})}}return gl};
+ window.requestAnimationFrame=request;window.cancelAnimationFrame=cancel;
+ function toast(){if(!document.body)return;let el=document.getElementById('sk-combat-scale-toast');if(!el){el=document.createElement('div');el.id='sk-combat-scale-toast';Object.assign(el.style,{position:'fixed',top:'12px',right:'12px',zIndex:'2147483647',pointerEvents:'none',color:'#fff',background:'#13263a',padding:'8px 12px',borderRadius:'6px',font:'14px sans-serif'});document.body.appendChild(el)}el.textContent='Render Scale: '+Math.round(scale*100)+'%';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.remove(),1500)}
+ function apply(next){scale=next;document.documentElement&&document.documentElement.toggleAttribute('data-sk-combat-turbo',scale===.75);window.dispatchEvent(new Event('resize'));toast();return scale}
+ const api={toggle:()=>apply(scale===.75?1:.75),reset:()=>apply(.8),report:()=>({scale,contexts:attrs.slice(),canvases:Array.from(document.querySelectorAll('canvas')).map(c=>({width:c.width,height:c.height,cssWidth:c.clientWidth,cssHeight:c.clientHeight})),pacing:location.hash&&scale<1?75:null})};
+ Object.defineProperty(window,'__skCombatGraphics',{value:api,configurable:false});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',toast,{once:true});else toast();
+}

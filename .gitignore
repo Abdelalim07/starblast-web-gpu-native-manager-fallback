@@ -1,0 +1,70 @@
+# Dependencies and local package caches
+node_modules/
+.npm/
+
+# Electron runtime/user state and machine-local data
+profile/
+**/profile/
+Userscripts/data/
+*.log
+
+# Historical working copies and generated test applications
+backup*/
+*-profile/
+approved-test-app/
+color-parity-test-app/
+direct-room-test-app/
+keybindings-test-app/
+popup-test-app/
+quality-test-app/
+quit-test-app/
+radar-compat-test-app/
+shortcut-test-app/
+sk-full-test-app/
+tuning-test-app/
+
+# Large downloaded/runtime artifacts and transient diagnostics
+*.zip
+*.bin
+*.pak
+*.dat
+*.dll
+*.exe
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.tmp
+*.cache
+
+# Local reports, snapshots, and generated fixtures that may contain machine/runtime data
+*-report.json
+*-live.json
+*-before-*.json
+startup-gpu-report.json
+perf-before.json
+perf-after.json
+quality-before.json
+quality-live.json
+quality-controlled*.json
+quality-controlled*.png
+keybindings-runtime.json
+approved-enhancements-runtime.json
+clean-live-report.json
+
+# Local/editor/OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+.env
+.env.*
+!.env.example
+.vscode/
+.idea/
+# Additional generated diagnostics and historical logs
+*.log*
+*.previous
+*-audit.json
+*-fixture.json
+*-recovery.json
+*.headers

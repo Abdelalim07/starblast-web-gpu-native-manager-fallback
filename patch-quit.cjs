@@ -1,0 +1,11 @@
+'use strict';
+const fs=require('fs'),assert=require('assert'),p='main.js',s=fs.readFileSync(p,'utf8');const stamp=Date.now();
+const a="const {app,BrowserWindow,session,Menu,shell,dialog}=require('electron');";assert(s.includes(a));
+let o=s.replace(a,"const {app,BrowserWindow,session,Menu,shell,dialog,ipcMain}=require('electron');");
+const b="const discord=require('./discord-internal').install(win,{dialog,BrowserWindow});";assert(o.includes(b));
+o=o.replace(b,b+"\nfunction isGameRoom(){try{const u=new URL(win.webContents.getURL());return u.origin==='https://starblast.io'&&!!u.hash}catch(e){return false}}\nfunction quitToMenu(){if(!win||win.isDestroyed())return;if(managerController)managerController.reset();win.loadURL('https://starblast.io/').catch(()=>{});}\nwin.webContents.on('will-prevent-unload',event=>{if(allowed(win.webContents.getURL()))event.preventDefault()});\nif(useNativeShim){ipcMain.on('sk-quit:exit',(event)=>{if(event.sender===win.webContents&&event.senderFrame===win.webContents.mainFrame&&isGameRoom())quitToMenu()});ipcMain.on('sk-quit:audit',(event,result)=>{if(event.sender!==win.webContents||event.senderFrame!==win.webContents.mainFrame||!Array.isArray(result))return;const safe=result.slice(0,8).map(x=>({label:'QUIT',before:!!x.before,after:!!x.after,changed:!!x.changed,blocker:x.blocker&&{tag:String(x.blocker.tag||'').slice(0,20),role:String(x.blocker.role||'').slice(0,40),pointerEvents:String(x.blocker.pointerEvents||'').slice(0,20),containsInteractive:!!x.blocker.containsInteractive,ariaHidden:!!x.blocker.ariaHidden}}));fs.writeFile(path.join(root,'quit-live-audit.json'),JSON.stringify({at:new Date().toISOString(),result:safe},null,2),()=>{})});}");
+o=o.replace("{label:'Reload',accelerator:'F5',click:()=>win.reload()}","{label:'Reload',accelerator:'F5',click:()=>win.reload()},{label:'Quit match / main menu',accelerator:'F8',click:()=>quitToMenu()}");
+assert(o!==s);fs.copyFileSync(p,p+'.before-quit-'+stamp);fs.writeFileSync(p,o);
+const q='preload.js',t=fs.readFileSync(q,'utf8');assert(!t.includes('quit-control'));fs.copyFileSync(q,q+'.before-quit-'+stamp);
+// Sandbox preload has limited require. Inline the standalone controller instead of requiring a local module.
+fs.writeFileSync(q,t+'\n'+fs.readFileSync('quit-control.js','utf8')+'\n');console.log('QUIT_PATCH_OK',stamp);

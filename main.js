@@ -1,0 +1,11 @@
+'use strict';
+const electron=require('electron');
+const path=require('path');
+const {app}=electron;
+const gpu=require('./src/gpu-and-flags');
+const native=process.argv.includes('--native-userscripts');
+app.setName('Starblast GPU Electron 18 Trial');
+app.setPath('userData',path.join(__dirname,'profile'));
+gpu.applyHardwareAndRuntimeFlags(app,{native});
+app.whenReady().then(()=>require('./src/window').start(electron,{root:__dirname,native,verify:process.argv.includes('--clean-check')||process.argv.includes('--ui-test'),gpuOnly:process.argv.includes('--gpu-test'),startRadar:process.argv.includes('--start-radar')})).catch(e=>{require('./request-log').fatalStartup(e);app.quit()});
+app.on('window-all-closed',()=>app.quit());

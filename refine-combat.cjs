@@ -1,0 +1,16 @@
+'use strict';
+const fs=require('fs'),assert=require('assert'),vm=require('vm');
+let m=fs.readFileSync('main.js','utf8'),p=fs.readFileSync('preload.js','utf8'),h=fs.readFileSync('combat-graphics-hook.txt','utf8');
+const old=h;h=h.replace("report:()=>({scale,contexts:","reset:()=>apply(.8),report:()=>({scale,contexts:");
+assert(h!==old);
+const before=JSON.stringify('('+old+')()'),after=JSON.stringify('('+h+')()');assert(p.includes(before));p=p.replace(before,after);
+m=m.replace('html[data-sk-combat-turbo] canvas, html[data-sk-combat-turbo] [aria-hidden="true"]:not(:has(button,a,input,[role="button"]))','html[data-sk-combat-turbo] canvas, html[data-sk-combat-turbo] [aria-hidden="true"][data-decorative="true"]');
+const priority="os.setPriority(process.pid,os.constants.priority.PRIORITY_ABOVE_NORMAL)}catch(e){}setTimeout";
+assert(m.includes(priority));
+m=m.replace(priority,"os.setPriority(process.pid,os.constants.priority.PRIORITY_ABOVE_NORMAL);for(const v of app.getAppMetrics()){if(v.pid!==process.pid&&['GPU','Tab','Renderer'].includes(v.type)){try{if(os.getPriority(v.pid)<os.constants.priority.PRIORITY_NORMAL)os.setPriority(v.pid,os.constants.priority.PRIORITY_NORMAL)}catch(e){}}}}catch(e){}setTimeout");
+const a="if(useNativeShim&&process.argv.includes('--auth-probe'))";
+assert(m.includes(a));
+m=m.replace(a,"if(useNativeShim&&process.argv.includes('--combat-check')){setTimeout(async()=>{const result={at:new Date().toISOString()};try{const read=()=>win.webContents.executeJavaScript('window.__skCombatGraphics.report()');const pause=()=>new Promise(r=>setTimeout(r,900));const press=()=>{win.focus();win.webContents.sendInputEvent({type:'keyDown',keyCode:'F6'});win.webContents.sendInputEvent({type:'keyUp',keyCode:'F6'})};result.before=await read();press();await pause();result.turbo=await read();press();await pause();result.native=await read();await win.webContents.executeJavaScript('window.__skCombatGraphics.reset()');result.restored=await read();result.passed=result.before.scale===.8&&result.turbo.scale===.75&&result.native.scale===1&&result.restored.scale===.8;result.authState=await win.webContents.executeJavaScript(\"(function(){const text=document.body.innerText||'';return {connected:/\\\\bCONNECTED\\\\b/i.test(text)&&! /\\\\bDISCONNECTED\\\\b/i.test(text),authorize:/CONTINUE WITH DISCORD/i.test(text),waiting:/WAITING FOR AUTHORIZATION/i.test(text),unreachable:/SERVER UNREACHABLE/i.test(text)}})()\")}catch(e){result.error=e.name}fs.writeFileSync(path.join(root,'combat-toggle-report.json'),JSON.stringify(result,null,2))},15000)}\n"+a);
+for(const [f,s] of [['main.js',m],['preload.js',p]])new vm.Script(s,{filename:f});
+fs.writeFileSync('main.js',m);fs.writeFileSync('preload.js',p);fs.writeFileSync('combat-graphics-hook.txt',h);
+console.log('REFINED_COMBAT_PATCH');

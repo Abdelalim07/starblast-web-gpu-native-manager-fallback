@@ -1,0 +1,10 @@
+'use strict';
+const fs=require('fs'),path=require('path'),p='popup-test-app/main.js';let s=fs.readFileSync(p,'utf8');
+s=s.replace("const {app,BrowserWindow}=require('electron')","const {app,BrowserWindow,net}=require('electron')");
+s=s.replace("const result={electron:","app.commandLine.appendSwitch('host-resolver-rules','MAP orbit-sync.netlify.app 75.2.60.5');\nconst result={electron:");
+s=s.replace("result.gpu=await", "result.resolverRule=app.commandLine.getSwitchValue('host-resolver-rules');result.orbit=await new Promise(resolve=>{let done=false;const finish=x=>{if(done)return;done=true;clearTimeout(timer);resolve(x)};const req=net.request({url:'https://orbit-sync.netlify.app/',session:parent.webContents.session,redirect:'manual'});const timer=setTimeout(()=>{finish({error:'timeout'});req.abort()},12000);req.on('response',r=>{r.on('data',()=>{});r.on('end',()=>finish({status:r.statusCode}))});req.on('error',e=>finish({error:e.message}));req.end()});result.visible=child&&child.isVisible();result.gpu=await");
+s=s.replace("result.child.process==='undefined'&&","result.child.process==='undefined'&&result.orbit.status===200&&result.visible&&");
+s=s.replace("'internal-popup-report.json'","'popup-route-engine-report.json'");
+s=s.replace("setTimeout(()=>finish({error:'Fixture timed out'}),30000)","setTimeout(()=>finish({error:'Fixture timed out'}),45000)");
+fs.writeFileSync('popup-test-app/route-test.js',s);
+const pkg=JSON.parse(fs.readFileSync('popup-test-app/package.json','utf8'));pkg.main='route-test.js';fs.writeFileSync('popup-test-app/package.json',JSON.stringify(pkg));

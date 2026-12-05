@@ -1,0 +1,1 @@
+const https=require('https');https.get('https://starblast.io/',r=>{let s='';r.on('data',c=>s+=c);r.on('end',()=>{for(const pattern of [/\.fixSize\(/g,/\.prototype\.fixSize/g,/\.fixed\b/g]){let i=0;for(const m of s.matchAll(pattern)){if(i++>=12)break;console.log(s.slice(Math.max(0,m.index-130),m.index+170))}}})}).on('error',e=>console.log(e.code));
